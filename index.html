@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Item Manager</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        h1 { color: #333; }
+        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        input, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        .item-list { margin-top: 20px; width: 100%; max-width: 500px; }
+        .item-card { background: #fff; padding: 15px; margin-bottom: 10px; border-radius: 5px; border-left: 5px solid #007bff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .item-card h3 { margin: 0; color: #007bff; }
+        .item-card p { margin: 5px 0 0; color: #666; }
+    </style>
+</head>
+<body>
+
+    <h1>Item Management UI</h1>
+
+    <div class="container">
+        <h3>Add New Product</h3>
+        <input type="text" id="itemName" placeholder="Item Name (Required)">
+        <textarea id="itemDesc" placeholder="Item Description"></textarea>
+        <button onclick="addItem()">Add to Inventory</button>
+    </div>
+
+    <div class="item-list" id="itemDisplay">
+        <h3>Current Inventory</h3>
+        </div>
+
+    <script>
+        // Your Render Backend URL
+        const API_URL = "https://ecommerce-api-g0ir.onrender.com/api/items";
+
+        // 1. Function to Load items from Java Backend
+        async function loadItems() {
+            try {
+                const response = await fetch(API_URL);
+                const items = await response.json();
+                const display = document.getElementById('itemDisplay');
+                
+                // Clear existing list except the heading
+                display.innerHTML = '<h3>Current Inventory</h3>';
+                
+                items.forEach(item => {
+                    const card = `
+                        <div class="item-card">
+                            <h3>${item.name}</h3>
+                            <p>${item.description}</p>
+                            <small>ID: ${item.id}</small>
+                        </div>
+                    `;
+                    display.innerHTML += card;
+                });
+            } catch (error) {
+                console.error("Error loading items:", error);
+            }
+        }
+
+        // 2. Function to Add item via Java Backend
+        async function addItem() {
+            const name = document.getElementById('itemName').value;
+            const description = document.getElementById('itemDesc').value;
+
+            if (!name) {
+                alert("Please enter an item name");
+                return;
+            }
+
+            const newItem = {
+                name: name,
+                description: description
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newItem)
+                });
+
+                if (response.ok) {
+                    document.getElementById('itemName').value = '';
+                    document.getElementById('itemDesc').value = '';
+                    loadItems(); // Refresh the list
+                } else {
+                    alert("Failed to add item. Check if Backend is running.");
+                }
+            } catch (error) {
+                console.error("Error adding item:", error);
+            }
+        }
+
+        // Load items when page opens
+        loadItems();
+    </script>
+</body>
+</html>
